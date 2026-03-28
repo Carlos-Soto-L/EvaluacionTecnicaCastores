@@ -1,0 +1,83 @@
+# ==========================================
+# ANGULAR / NODE.JS (FRONTEND)
+# ==========================================
+FRONTEND/gestion-inventario/node_modules/
+FRONTEND/gestion-inventario/dist/
+FRONTEND/gestion-inventario/.angular/
+FRONTEND/gestion-inventario/.sass-cache/
+FRONTEND/gestion-inventario/coverage/
+FRONTEND/gestion-inventario/*.js.map
+
+# ==========================================
+# SPRING BOOT / MAVEN (BACKEND)
+# ==========================================
+BACKEND/gestion.inventario/target/
+BACKEND/gestion.inventario/*.jar
+BACKEND/gestion.inventario/*.war
+BACKEND/gestion.inventario/.mvn/wrapper/maven-wrapper.jar
+
+# ==========================================
+# VARIABLES DE ENTORNO Y CREDENCIALES
+# ==========================================
+.env
+.env.local
+.env.*.local
+Creadenciales.txt
+
+# ==========================================
+# IDEs
+# ==========================================
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# VS Code
+.vscode/
+!.vscode/extensions.json
+
+# Eclipse / STS
+.project
+.classpath
+.settings/
+*.launch
+.factorypath
+
+# NetBeans
+nbproject/
+nbbuild/
+nbdist/
+nb-configuration.xml
+
+# ==========================================
+# SISTEMA OPERATIVO
+# ==========================================
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+
+# ==========================================
+# LOGS Y TEMPORALES
+# ==========================================
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.tmp
+*.temp
+*.swp
