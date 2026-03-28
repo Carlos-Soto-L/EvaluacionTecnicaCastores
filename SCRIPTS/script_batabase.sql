@@ -70,8 +70,8 @@ VALUE(
     2);
 
 -- Productos
-INSERT INTO producto (nombre, precio, cantidad, estatus) VALUES                                                                                                                                                                                                  ('Audífonos inalámbricos', 450.00, 35, 1),
-  ('Mouse inalámbrico',      320.00, 40, 1),                                                                                                                                                                                                   ('Teclado USB',            280.00, 30, 1),
+INSERT INTO producto (nombre, precio, cantidad, estatus) VALUES
+  ('Mouse inalámbrico',      320.00, 40, 1),
   ('Memoria USB',      150.00, 90, 1),
   ('Lámpara LED', 360.00, 25, 1),
   ('Bocina Bluetooth',       550.00, 20, 1),
