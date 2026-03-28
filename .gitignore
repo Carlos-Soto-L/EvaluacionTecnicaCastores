@@ -22,7 +22,6 @@ BACKEND/gestion.inventario/.mvn/wrapper/maven-wrapper.jar
 .env
 .env.local
 .env.*.local
-Creadenciales.txt
 
 # ==========================================
 # IDEs
