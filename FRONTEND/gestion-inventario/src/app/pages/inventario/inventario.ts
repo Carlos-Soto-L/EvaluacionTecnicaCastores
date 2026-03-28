@@ -36,35 +36,43 @@ export class InventarioComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly searchSubject = new Subject<string>();
 
-  // Diálogo: Agregar producto
+  // Dialogo Agregar producto
   mostrarDialogoAgregar = false;
   formAgregar: ProductoInput = { nombre: '', precio: null };
   errorAgregar = '';
   guardandoAgregar = false;
 
-  // Diálogo: Entrada
+  // Dialogo Entrada
   mostrarDialogoEntrada = false;
   productoEntrada: Producto | null = null;
   cantidadEntrada: number | null = null;
   errorEntrada = '';
   guardandoEntrada = false;
 
-  // Diálogo: Salida
+  // Dialogo Salida
   mostrarDialogoSalida = false;
   productoSalida: Producto | null = null;
   cantidadSalida: number | null = null;
   errorSalida = '';
   guardandoSalida = false;
 
-  // Confirmación: Baja
+  // Confirmacion Baja
   mostrarConfirmBaja = false;
   productoBaja: Producto | null = null;
   guardandoBaja = false;
+  errorBaja = '';
 
-  // Confirmación: Activar
+  // Confirmacion Activar
   mostrarConfirmActivar = false;
   productoActivar: Producto | null = null;
   guardandoActivar = false;
+  errorActivar = '';
+
+  // Alertas
+  toastMensaje = '';
+  toastTipo: 'success' | 'error' = 'success';
+  toastVisible = false;
+  private toastTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private inventarioService: InventarioService,
@@ -163,6 +171,7 @@ export class InventarioComponent implements OnInit {
         this.mostrarDialogoAgregar = false;
         this.currentPage = 0;
         this.cargarProductos();
+        this.mostrarToast('Producto agregado exitosamente.');
       },
       error: err => {
         this.errorAgregar = extractError(err);
@@ -207,6 +216,7 @@ export class InventarioComponent implements OnInit {
         this.mostrarDialogoEntrada = false;
         this.productoEntrada = null;
         this.cargarProductos();
+        this.mostrarToast('Entrada registrada exitosamente.');
       },
       error: err => {
         this.errorEntrada = extractError(err);
@@ -259,6 +269,7 @@ export class InventarioComponent implements OnInit {
         this.mostrarDialogoSalida = false;
         this.productoSalida = null;
         this.cargarProductos();
+        this.mostrarToast('Salida registrada exitosamente.');
       },
       error: err => {
         this.errorSalida = extractError(err);
@@ -270,16 +281,19 @@ export class InventarioComponent implements OnInit {
 
   abrirConfirmBaja(producto: Producto): void {
     this.productoBaja = producto;
+    this.errorBaja = '';
     this.mostrarConfirmBaja = true;
   }
 
   cerrarConfirmBaja(): void {
     this.mostrarConfirmBaja = false;
     this.productoBaja = null;
+    this.errorBaja = '';
   }
 
   confirmarBaja(): void {
     if (!this.productoBaja) return;
+    this.errorBaja = '';
     this.guardandoBaja = true;
     this.inventarioService.baja(this.productoBaja.idProducto).pipe(
       finalize(() => this.guardandoBaja = false)
@@ -288,10 +302,10 @@ export class InventarioComponent implements OnInit {
         this.mostrarConfirmBaja = false;
         this.productoBaja = null;
         this.cargarProductos();
+        this.mostrarToast('Producto dado de baja exitosamente.');
       },
       error: err => {
-        this.mostrarConfirmBaja = false;
-        this.errorGeneral = extractError(err);
+        this.errorBaja = extractError(err);
       }
     });
   }
@@ -300,16 +314,19 @@ export class InventarioComponent implements OnInit {
 
   abrirConfirmActivar(producto: Producto): void {
     this.productoActivar = producto;
+    this.errorActivar = '';
     this.mostrarConfirmActivar = true;
   }
 
   cerrarConfirmActivar(): void {
     this.mostrarConfirmActivar = false;
     this.productoActivar = null;
+    this.errorActivar = '';
   }
 
   confirmarActivar(): void {
     if (!this.productoActivar) return;
+    this.errorActivar = '';
     this.guardandoActivar = true;
     this.inventarioService.reactivar(this.productoActivar.idProducto).pipe(
       finalize(() => this.guardandoActivar = false)
@@ -318,10 +335,10 @@ export class InventarioComponent implements OnInit {
         this.mostrarConfirmActivar = false;
         this.productoActivar = null;
         this.cargarProductos();
+        this.mostrarToast('Producto activado exitosamente.');
       },
       error: err => {
-        this.mostrarConfirmActivar = false;
-        this.errorGeneral = extractError(err);
+        this.errorActivar = extractError(err);
       }
     });
   }
@@ -333,5 +350,13 @@ export class InventarioComponent implements OnInit {
   cerrarSesion(): void {
     this.authService.logout();
     this.router.navigate(['/login']);
+  }
+
+  mostrarToast(mensaje: string, tipo: 'success' | 'error' = 'success'): void {
+    if (this.toastTimer) clearTimeout(this.toastTimer);
+    this.toastMensaje = mensaje;
+    this.toastTipo = tipo;
+    this.toastVisible = true;
+    this.toastTimer = setTimeout(() => { this.toastVisible = false; }, 3500);
   }
 }

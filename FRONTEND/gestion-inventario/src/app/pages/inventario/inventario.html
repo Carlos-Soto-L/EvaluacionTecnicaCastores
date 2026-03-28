@@ -251,6 +251,9 @@
         <button class="btn-close" (click)="cerrarConfirmBaja()">✕</button>
       </div>
       <div class="dialog-body">
+        @if (errorBaja) {
+          <div class="alert alert-error">{{ errorBaja }}</div>
+        }
         <p>¿Deseas dar de baja el producto <strong>{{ productoBaja.nombre }}</strong>?</p>
         <p class="dialog-hint">El producto quedará inactivo y no estará disponible para salidas.</p>
       </div>
@@ -273,6 +276,9 @@
         <button class="btn-close" (click)="cerrarConfirmActivar()">✕</button>
       </div>
       <div class="dialog-body">
+        @if (errorActivar) {
+          <div class="alert alert-error">{{ errorActivar }}</div>
+        }
         <p>¿Deseas activar el producto <strong>{{ productoActivar.nombre }}</strong>?</p>
         <p class="dialog-hint">El producto volverá a estar disponible en el inventario.</p>
       </div>
@@ -282,6 +288,16 @@
           {{ guardandoActivar ? 'Procesando...' : 'Activar' }}
         </button>
       </div>
+    </div>
+  </div>
+}
+
+<!-- Toast de notificación -->
+@if (toastVisible) {
+  <div class="toast-container">
+    <div class="toast" [class.toast-success]="toastTipo === 'success'" [class.toast-error]="toastTipo === 'error'">
+      <span class="toast-icon">{{ toastTipo === 'success' ? '✔' : '✖' }}</span>
+      <span>{{ toastMensaje }}</span>
     </div>
   </div>
 }

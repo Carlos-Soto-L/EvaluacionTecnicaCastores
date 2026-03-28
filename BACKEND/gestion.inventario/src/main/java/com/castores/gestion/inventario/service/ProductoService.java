@@ -16,7 +16,9 @@ import com.castores.gestion.inventario.repository.MovimientoRepository;
 import com.castores.gestion.inventario.repository.ProductoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,17 +38,21 @@ public class ProductoService {
     private MovimientoInventarioRepository movimientoInventarioRepository;
 
     public Page<ProductoOutputDTO> listarProductos(int idRol, String producto, Pageable pageable) {
+        Pageable ordenado = PageRequest.of(
+                pageable.getPageNumber(),
+                pageable.getPageSize(),
+                Sort.by(Sort.Direction.DESC, "idProducto"));
         boolean filtrarNombre = producto != null && !producto.isBlank();
         if (idRol == RolConstantes.ALMACENISTA) {
             if (filtrarNombre) {
-                return productoRepository.findAllByEstatusAndNombreContainingIgnoreCase(true, producto, pageable).map(this::toDTO);
+                return productoRepository.findAllByEstatusAndNombreContainingIgnoreCase(true, producto, ordenado).map(this::toDTO);
             }
-            return productoRepository.findAllByEstatus(true, pageable).map(this::toDTO);
+            return productoRepository.findAllByEstatus(true, ordenado).map(this::toDTO);
         }
         if (filtrarNombre) {
-            return productoRepository.findAllByNombreContainingIgnoreCase(producto, pageable).map(this::toDTO);
+            return productoRepository.findAllByNombreContainingIgnoreCase(producto, ordenado).map(this::toDTO);
         }
-        return productoRepository.findAll(pageable).map(this::toDTO);
+        return productoRepository.findAll(ordenado).map(this::toDTO);
     }
 
     public ProductoOutputDTO agregar(ProductoInputDTO dto) {
