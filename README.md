@@ -11,6 +11,7 @@ Evaluación Técnica de Programación — Grupo Castores
 - [Diagrama relacional de base de datos](#diagrama-relacional-de-base-de-datos)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Requisitos previos](#requisitos-previos)
+- [Video demostrativo](#video-demostrativo)
 - [Pasos para correr la aplicación](#pasos-para-correr-la-aplicación)
   - [1. Base de datos](#1-base-de-datos)
   - [2. Backend](#2-backend)
@@ -82,6 +83,12 @@ Las respuestas al cuestionario de conocimientos SQL (sección 1 de la evaluació
 - Node.js 18+ y npm instalados
 - MySQL 8.0 instalado y en ejecución
 - Angular CLI instalado (`npm install -g @angular/cli`)
+
+---
+
+## Video demostrativo
+
+[Ver video demostrativo en Google Drive](https://drive.google.com/file/d/1v4L7CzTHXF4JZHohFXrJEyrV2APghJF0/view?usp=sharing)
 
 ---
 
