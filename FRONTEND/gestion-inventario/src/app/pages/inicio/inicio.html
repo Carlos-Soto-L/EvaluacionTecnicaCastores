@@ -1,0 +1,37 @@
+<div class="inicio-page">
+  <header class="app-header">
+    <div class="header-content">
+      <h1>Gestión de Inventario</h1>
+      @if (userInfo) {
+        <div class="user-info">
+          <span class="user-name">{{ userInfo.nombre }}</span>
+          <span class="user-role">{{ userInfo.idrol === ADMIN ? 'Administrador' : 'Almacenista' }}</span>
+          <button class="btn btn-outline-sm" (click)="cerrarSesion()">Cerrar sesión</button>
+        </div>
+      }
+    </div>
+  </header>
+
+  <main class="inicio-main">
+    <div class="welcome-section">
+      <h2>Bienvenido, {{ userInfo?.nombre }}</h2>
+      <p>Selecciona el módulo al que deseas acceder.</p>
+    </div>
+
+    <div class="modules-grid">
+      <div class="module-card" (click)="irAInventario()">
+        <h3>Inventario</h3>
+        <p>Consulta y gestiona el inventario de productos.</p>
+        <button class="btn btn-primary">Acceder</button>
+      </div>
+
+      @if (userInfo?.idrol === ADMIN) {
+        <div class="module-card" (click)="irAHistorico()">
+          <h3>Histórico</h3>
+          <p>Revisa el historial de movimientos de inventario.</p>
+          <button class="btn btn-primary">Acceder</button>
+        </div>
+      }
+    </div>
+  </main>
+</div>

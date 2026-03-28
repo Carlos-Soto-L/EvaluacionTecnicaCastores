@@ -1,0 +1,112 @@
+<div class="page-wrapper">
+  <header class="app-header">
+    <div class="header-content">
+      <div class="header-left">
+        <button class="btn btn-ghost" (click)="irAInicio()">← Inicio</button>
+        <h1>Histórico de movimientos</h1>
+      </div>
+      <div class="user-info">
+        <span class="user-name">{{ nombreUsuario }}</span>
+        <span class="user-role">Administrador</span>
+        <button class="btn btn-outline-sm" (click)="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    @if (errorGeneral) {
+      <div class="alert alert-error">{{ errorGeneral }}</div>
+    }
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <label>
+          Registros por página:
+          <select [(ngModel)]="pageSize" (ngModelChange)="cambiarTamanoPagina()">
+            @for (s of pageSizes; track s) {
+              <option [value]="s">{{ s }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          Tipo de movimiento:
+          @if (errorTipos) {
+            <span class="error-inline">{{ errorTipos }}</span>
+          } @else {
+            <select [(ngModel)]="idMovimientoFiltro" (ngModelChange)="aplicarFiltro()" [disabled]="cargandoTipos">
+              <option [value]="0">Todos</option>
+              @for (t of tiposMovimiento; track t.idMovimiento) {
+                <option [value]="t.idMovimiento">{{ t.movimiento }}</option>
+              }
+            </select>
+          }
+        </label>
+        <div class="search-group">
+          <input
+            type="text"
+            [ngModel]="busquedaProducto"
+            (ngModelChange)="onBusquedaChange($event)"
+            placeholder="Buscar por producto..."
+          />
+        </div>
+      </div>
+    </div>
+
+    @if (cargando) {
+      <div class="loading">Cargando...</div>
+    } @else {
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Cantidad</th>
+              <th>Tipo de movimiento</th>
+              <th>Usuario</th>
+              <th>Fecha</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (m of movimientos; track m.idMovimientoInventario) {
+              <tr>
+                <td>{{ m.producto }}</td>
+                <td>{{ m.cantidad }}</td>
+                <td>
+                  <span class="badge" [class.badge-entrada]="m.tipoMovimiento === 'ENTRADA'" [class.badge-salida]="m.tipoMovimiento === 'SALIDA'">
+                    {{ m.tipoMovimiento }}
+                  </span>
+                </td>
+                <td>{{ m.usuario }}</td>
+                <td>{{ m.fecha | date:'dd/MM/yyyy HH:mm' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-row">No hay movimientos registrados.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <button class="btn btn-sm btn-outline" (click)="cambiarPagina(currentPage - 1)" [disabled]="currentPage === 0">
+          ‹ Anterior
+        </button>
+        @for (p of paginas; track p) {
+          <button
+            class="btn btn-sm"
+            [class.btn-primary]="p === currentPage"
+            [class.btn-outline]="p !== currentPage"
+            (click)="cambiarPagina(p)">
+            {{ p + 1 }}
+          </button>
+        }
+        <button class="btn btn-sm btn-outline" (click)="cambiarPagina(currentPage + 1)" [disabled]="currentPage >= totalPages - 1">
+          Siguiente ›
+        </button>
+        <span class="pagination-info">Total: {{ totalElements }} registros</span>
+      </div>
+    }
+  </main>
+</div>

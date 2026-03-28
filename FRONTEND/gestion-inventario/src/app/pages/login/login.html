@@ -1,0 +1,50 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-header">
+      <h1>Gestión de Inventario</h1>
+    </div>
+
+    <form class="login-form" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="correo">Correo electrónico</label>
+        <input
+          id="correo"
+          type="email"
+          [(ngModel)]="credentials.correo"
+          name="correo"
+          placeholder="correo@ejemplo.com"
+          autocomplete="email"
+          [class.input-error]="errorMsg"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="contrasena">Contraseña</label>
+        <input
+          id="contrasena"
+          type="password"
+          [(ngModel)]="credentials.contrasena"
+          name="contrasena"
+          placeholder="••••••••"
+          autocomplete="current-password"
+          [class.input-error]="errorMsg"
+        />
+      </div>
+
+      @if (errorMsg) {
+        <div class="alert alert-error" role="alert">
+          <span class="alert-icon">⚠</span>
+          {{ errorMsg }}
+        </div>
+      }
+
+      <button type="submit" class="btn btn-primary btn-full" [disabled]="cargando">
+        @if (cargando) {
+          <span class="spinner"></span> Iniciando sesión...
+        } @else {
+          Iniciar sesión
+        }
+      </button>
+    </form>
+  </div>
+</div>

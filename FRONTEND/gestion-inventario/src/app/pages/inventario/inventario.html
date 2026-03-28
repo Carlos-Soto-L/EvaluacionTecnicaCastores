@@ -1,0 +1,287 @@
+<div class="page-wrapper">
+  <header class="app-header">
+    <div class="header-content">
+      <div class="header-left">
+        <button class="btn btn-ghost" (click)="irAInicio()">← Inicio</button>
+        <h1>Inventario</h1>
+      </div>
+      <div class="user-info">
+        <span class="user-name">{{ nombreUsuario }}</span>
+        <span class="user-role">{{ rol === ADMIN ? 'Administrador' : 'Almacenista' }}</span>
+        <button class="btn btn-outline-sm" (click)="cerrarSesion()">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-main">
+    @if (errorGeneral) {
+      <div class="alert alert-error">{{ errorGeneral }}</div>
+    }
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <label>
+          Registros por página:
+          <select [ngModel]="pageSize" (ngModelChange)="cambiarTamanoPagina($event)">
+            @for (s of pageSizes; track s) {
+              <option [ngValue]="s">{{ s }}</option>
+            }
+          </select>
+        </label>
+        <div class="search-group">
+          <input
+            type="text"
+            [ngModel]="busquedaProducto"
+            (ngModelChange)="onBusquedaChange($event)"
+            placeholder="Buscar por producto..."
+          />
+        </div>
+      </div>
+      @if (rol === ADMIN) {
+        <button class="btn btn-primary" (click)="abrirDialogoAgregar()">+ Agregar producto</button>
+      }
+    </div>
+
+    @if (cargando) {
+      <div class="loading">Cargando...</div>
+    } @else {
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>Precio</th>
+              <th>Cantidad</th>
+              <th>Estatus</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of productos; track p.idProducto) {
+              <tr [class.row-inactive]="!p.estatus">
+                <td>{{ p.idProducto }}</td>
+                <td>{{ p.nombre }}</td>
+                <td>{{ p.precio | number:'1.2-2' }}</td>
+                <td>{{ p.cantidad }}</td>
+                <td>
+                  <span class="badge" [class.badge-active]="p.estatus" [class.badge-inactive]="!p.estatus">
+                    {{ p.estatus ? 'Activo' : 'Inactivo' }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  @if (rol === ADMIN) {
+                    @if (p.estatus) {
+                      <button class="btn btn-sm btn-info" (click)="abrirDialogoEntrada(p)">Entrada</button>
+                    }
+                    @if (p.estatus) {
+                      <button class="btn btn-sm btn-danger" (click)="abrirConfirmBaja(p)">Baja</button>
+                    } @else {
+                      <button class="btn btn-sm btn-success" (click)="abrirConfirmActivar(p)">Activar</button>
+                    }
+                  }
+                  @if (rol === ALMACENISTA) {
+                    <button class="btn btn-sm btn-warning" (click)="abrirDialogoSalida(p)">Salida</button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-row">No hay productos registrados.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <button class="btn btn-sm btn-outline" (click)="cambiarPagina(currentPage - 1)" [disabled]="currentPage === 0">
+          ‹ Anterior
+        </button>
+        @for (p of paginas; track p) {
+          <button
+            class="btn btn-sm"
+            [class.btn-primary]="p === currentPage"
+            [class.btn-outline]="p !== currentPage"
+            (click)="cambiarPagina(p)">
+            {{ p + 1 }}
+          </button>
+        }
+        <button class="btn btn-sm btn-outline" (click)="cambiarPagina(currentPage + 1)" [disabled]="currentPage >= totalPages - 1">
+          Siguiente ›
+        </button>
+        <span class="pagination-info">Total: {{ totalElements }} registros</span>
+      </div>
+    }
+  </main>
+</div>
+
+<!-- Diálogo: Agregar producto -->
+@if (mostrarDialogoAgregar) {
+  <div class="overlay" (click)="cerrarDialogoAgregar()">
+    <div class="dialog" (click)="$event.stopPropagation()">
+      <div class="dialog-header">
+        <h2>Agregar producto</h2>
+        <button class="btn-close" (click)="cerrarDialogoAgregar()">✕</button>
+      </div>
+      <div class="dialog-body">
+        @if (errorAgregar) {
+          <div class="alert alert-error">{{ errorAgregar }}</div>
+        }
+        <div class="form-group">
+          <label>Nombre *</label>
+          <input type="text" [(ngModel)]="formAgregar.nombre" placeholder="Nombre del producto" />
+        </div>
+        <div class="form-group">
+          <label>Precio *</label>
+          <input type="number" [(ngModel)]="formAgregar.precio" placeholder="0.00" min="0.01" step="0.01" />
+        </div>
+        <div class="info-note">
+          ℹ️ La cantidad inicial se establecerá automáticamente en <strong>0</strong>.
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button class="btn btn-outline" (click)="cerrarDialogoAgregar()">Cancelar</button>
+        <button class="btn btn-primary" (click)="confirmarAgregar()" [disabled]="guardandoAgregar">
+          {{ guardandoAgregar ? 'Guardando...' : 'Agregar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Diálogo: Entrada -->
+@if (mostrarDialogoEntrada && productoEntrada) {
+  <div class="overlay" (click)="cerrarDialogoEntrada()">
+    <div class="dialog" (click)="$event.stopPropagation()">
+      <div class="dialog-header">
+        <h2>Entrada de producto</h2>
+        <button class="btn-close" (click)="cerrarDialogoEntrada()">✕</button>
+      </div>
+      <div class="dialog-body">
+        @if (errorEntrada) {
+          <div class="alert alert-error">{{ errorEntrada }}</div>
+        }
+        <p class="product-name">{{ productoEntrada.nombre }}</p>
+        <div class="form-group">
+          <label>Cantidad actual</label>
+          <input type="number" [value]="productoEntrada.cantidad" readonly class="input-readonly" />
+        </div>
+        <div class="form-group">
+          <label>Cantidad a ingresar *</label>
+          <input type="number" [(ngModel)]="cantidadEntrada" placeholder="0" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Nueva cantidad</label>
+          @if (nuevaCantidadEntrada !== null) {
+            <input type="number" [value]="nuevaCantidadEntrada" readonly class="input-readonly input-highlight" />
+          } @else {
+            <input type="number" placeholder="—" readonly class="input-readonly" />
+          }
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button class="btn btn-outline" (click)="cerrarDialogoEntrada()">Cancelar</button>
+        <button class="btn btn-primary" (click)="confirmarEntrada()" [disabled]="guardandoEntrada">
+          {{ guardandoEntrada ? 'Guardando...' : 'Confirmar entrada' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Diálogo: Salida -->
+@if (mostrarDialogoSalida && productoSalida) {
+  <div class="overlay" (click)="cerrarDialogoSalida()">
+    <div class="dialog" (click)="$event.stopPropagation()">
+      <div class="dialog-header">
+        <h2>Salida de producto</h2>
+        <button class="btn-close" (click)="cerrarDialogoSalida()">✕</button>
+      </div>
+      <div class="dialog-body">
+        @if (errorSalida) {
+          <div class="alert alert-error">{{ errorSalida }}</div>
+        }
+        <p class="product-name">{{ productoSalida.nombre }}</p>
+        <div class="form-group">
+          <label>Cantidad actual</label>
+          <input type="number" [value]="productoSalida.cantidad" readonly class="input-readonly" />
+        </div>
+        <div class="form-group">
+          <label>Cantidad a sacar *</label>
+          <input type="number" [(ngModel)]="cantidadSalida" placeholder="0" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Nueva cantidad</label>
+          @if (nuevaCantidadSalida !== null) {
+            <input
+              type="number"
+              [value]="nuevaCantidadSalida"
+              readonly
+              class="input-readonly"
+              [class.input-highlight]="!salidaExcedeStock"
+              [class.input-error-highlight]="salidaExcedeStock"
+            />
+          } @else {
+            <input type="number" placeholder="—" readonly class="input-readonly" />
+          }
+        </div>
+        @if (salidaExcedeStock) {
+          <div class="alert alert-error">
+            Cantidad insuficiente. Stock disponible: {{ productoSalida.cantidad }}
+          </div>
+        }
+      </div>
+      <div class="dialog-footer">
+        <button class="btn btn-outline" (click)="cerrarDialogoSalida()">Cancelar</button>
+        <button class="btn btn-warning" (click)="confirmarSalida()" [disabled]="guardandoSalida || salidaExcedeStock">
+          {{ guardandoSalida ? 'Guardando...' : 'Confirmar salida' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Confirmación: Baja -->
+@if (mostrarConfirmBaja && productoBaja) {
+  <div class="overlay" (click)="cerrarConfirmBaja()">
+    <div class="dialog dialog-sm" (click)="$event.stopPropagation()">
+      <div class="dialog-header">
+        <h2>Dar de baja</h2>
+        <button class="btn-close" (click)="cerrarConfirmBaja()">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p>¿Deseas dar de baja el producto <strong>{{ productoBaja.nombre }}</strong>?</p>
+        <p class="dialog-hint">El producto quedará inactivo y no estará disponible para salidas.</p>
+      </div>
+      <div class="dialog-footer">
+        <button class="btn btn-outline" (click)="cerrarConfirmBaja()">Cancelar</button>
+        <button class="btn btn-danger" (click)="confirmarBaja()" [disabled]="guardandoBaja">
+          {{ guardandoBaja ? 'Procesando...' : 'Dar de baja' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Confirmación: Activar -->
+@if (mostrarConfirmActivar && productoActivar) {
+  <div class="overlay" (click)="cerrarConfirmActivar()">
+    <div class="dialog dialog-sm" (click)="$event.stopPropagation()">
+      <div class="dialog-header">
+        <h2>Activar producto</h2>
+        <button class="btn-close" (click)="cerrarConfirmActivar()">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p>¿Deseas activar el producto <strong>{{ productoActivar.nombre }}</strong>?</p>
+        <p class="dialog-hint">El producto volverá a estar disponible en el inventario.</p>
+      </div>
+      <div class="dialog-footer">
+        <button class="btn btn-outline" (click)="cerrarConfirmActivar()">Cancelar</button>
+        <button class="btn btn-success" (click)="confirmarActivar()" [disabled]="guardandoActivar">
+          {{ guardandoActivar ? 'Procesando...' : 'Activar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
